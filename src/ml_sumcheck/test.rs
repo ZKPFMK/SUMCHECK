@@ -12,21 +12,30 @@ use ark_std::vec::Vec;
 use ark_std::{test_rng, UniformRand};
 use ark_test_curves::bls12_381::Fr;
 
+/**
+ * nv: 1
+ * num_multiplicands: 4
+ * rng: 5
+ */
 fn random_product<F: Field, R: RngCore>(
     nv: usize,
     num_multiplicands: usize,
     rng: &mut R,
 ) -> (Vec<Rc<DenseMultilinearExtension<F>>>, F) {
-    let mut multiplicands = Vec::with_capacity(num_multiplicands);
+    //num_multiplicands * 2^{nv} 的数组
+    let mut multiplicands: Vec<Vec<F>> = Vec::with_capacity(num_multiplicands);
     for _ in 0..num_multiplicands {
         multiplicands.push(Vec::with_capacity(1 << nv))
     }
+    //将所有列元素的乘积相加
     let mut sum = F::zero();
 
+    //对每一列进行遍历
     for _ in 0..(1 << nv) {
         let mut product = F::one();
+        //对每一行进行遍历
         for multiplicand in &mut multiplicands {
-            let val = F::rand(rng);
+            let val = F::rand(rng); //生成一个随机域元素
             multiplicand.push(val);
             product *= val;
         }
@@ -34,14 +43,19 @@ fn random_product<F: Field, R: RngCore>(
     }
 
     (
+        //将multiplicands中的每一行转化为DenseMultilinearExtension
         multiplicands
             .into_iter()
-            .map(|x| Rc::new(DenseMultilinearExtension::from_evaluations_vec(nv, x)))
+            .map(|x: Vec<F>| Rc::new(DenseMultilinearExtension::from_evaluations_vec(nv, x)))
             .collect(),
         sum,
     )
 }
 
+/**
+ * F: 域类型
+ * RngCore: 随机数
+ */
 fn random_list_of_products<F: Field, R: RngCore>(
     nv: usize,
     num_multiplicands_range: (usize, usize),
@@ -61,6 +75,11 @@ fn random_list_of_products<F: Field, R: RngCore>(
     (poly, sum)
 }
 
+/**
+ * nv: 1
+ * num_multiplicands_range: (4, 13)
+ * num_products: 5, 
+ */
 fn test_polynomial(nv: usize, num_multiplicands_range: (usize, usize), num_products: usize) {
     let mut rng = test_rng();
     let (poly, asserted_sum) =
@@ -117,6 +136,15 @@ fn test_polynomial_as_subprotocol(
         "wrong subclaim"
     );
     assert_eq!(prover_state.randomness, subclaim.point);
+}
+
+#[test]
+fn my_test1() {
+    let nv = 1;
+    let num_multiplicands_range = (4, 4);
+    let num_products = 5;
+    
+    test_polynomial(nv, num_multiplicands_range, num_products);
 }
 
 #[test]
@@ -267,3 +295,5 @@ fn test_shared_reference() {
         "wrong subclaim"
     );
 }
+
+
