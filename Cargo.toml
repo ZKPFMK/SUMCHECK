@@ -25,7 +25,7 @@ blake2 = { version = "=0.10", default-features = false }
 rayon = { version = "=1", optional = true }
 
 [dev-dependencies]
-ark-test-curves = { version = "0.4.0", default-features = false, features = ["bls12_381_scalar_field", "bls12_381_curve"] }
+ark-test-curves = { version = "0.5.0", default-features = false, features = ["bls12_381_scalar_field", "bls12_381_curve"] }
 
 [profile.release]
 opt-level = 3
